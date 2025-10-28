@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Are you Smarter than an Average Person</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .game-header h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        .prize-ladder {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .prize-item {
+            color: white;
+            padding: 8px 15px;
+            margin: 5px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .prize-item.active {
+            background: linear-gradient(90deg, #ff9500 0%, #ff6b00 100%);
+            transform: scale(1.05);
+        }
+
+        .prize-item.completed {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .question-number {
+            color: #1e3c72;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .answer-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            animation: pulse 0.5s;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .lifelines {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .lifeline-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .lifeline-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+        }
+
+        .lifeline-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5em;
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #ff9500;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .answers {
+                grid-template-columns: 1fr;
+            }
+
+            .game-header h1 {
+                font-size: 1.8em;
+            }
+
+            .quiz-card {
+                padding: 25px;
+            }
+
+            .question {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-header">
+            <h1>Are you Smarter than an Average Person?</h1>
+        </div>
+
+        <div class="prize-ladder" id="prizeLadder"></div>
+
+        <div class="quiz-card">
+            <div id="quizScreen">
+                <div class="question-number" id="questionNumber"></div>
+                
+                <div class="lifelines" id="lifelinesContainer">
+                    <button class="lifeline-btn" id="fiftyFifty" onclick="useFiftyFifty()">50:50</button>
+                    <button class="lifeline-btn" id="askAudience" onclick="askAudience()">Ask Audience</button>
+                </div>
+
+                <div class="question" id="question"></div>
+                <div class="answers" id="answers"></div>
+            </div>
+
+            <div id="resultScreen" class="result-screen hidden">
+                <h2 id="resultTitle"></h2>
+                <div class="final-score" id="finalScore"></div>
+                <p id="resultMessage"></p>
+                <button class="restart-btn" onclick="restartGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is the capital city of Australia?",
+                answers: ["A: Sydney", "B: Melbourne", "C: Canberra", "D: Brisbane"],
+                correct: 2
+            },
+            {
+                question: "Which planet in our solar system has the most moons?",
+                answers: ["A: Jupiter", "B: Saturn", "C: Uranus", "D: Neptune"],
+                correct: 1
+            },
+            {
+                question: "In which year did the Berlin Wall fall?",
+                answers: ["A: 1987", "B: 1989", "C: 1991", "D: 1985"],
+                correct: 1
+            },
+            {
+                question: "What is the smallest country in the world by area?",
+                answers: ["A: Monaco", "B: San Marino", "C: Vatican City", "D: Liechtenstein"],
+                correct: 2
+            },
+            {
+                question: "Which element has the chemical symbol 'Au'?",
+                answers: ["A: Silver", "B: Gold", "C: Aluminum", "D: Argon"],
+                correct: 1
+            },
+            {
+                question: "Who wrote the novel '1984'?",
+                answers: ["A: Aldous Huxley", "B: Ray Bradbury", "C: George Orwell", "D: H.G. Wells"],
+                correct: 2
+            },
+            {
+                question: "What is the deepest ocean trench on Earth?",
+                answers: ["A: Puerto Rico Trench", "B: Java Trench", "C: Mariana Trench", "D: Tonga Trench"],
+                correct: 2
+            },
+            {
+                question: "Which programming language was created by Guido van Rossum?",
+                answers: ["A: Java", "B: Python", "C: Ruby", "D: JavaScript"],
+                correct: 1
+            },
+            {
+                question: "In which organ of the human body would you find the 'nephrons'?",
+                answers: ["A: Liver", "B: Heart", "C: Kidneys", "D: Lungs"],
+                correct: 2
+            },
+            {
+                question: "What is the only continent where coffee grows naturally?",
+                answers: ["A: South America", "B: Africa", "C: Asia", "D: None - it grows on multiple continents"],
+                correct: 3
+            },
+            {
+                question: "Which mathematician is known for the 'Last Theorem' that remained unproven for 358 years?",
+                answers: ["A: Euler", "B: Gauss", "C: Fermat", "D: Newton"],
+                correct: 2
+            },
+            {
+                question: "What is the speed of light in a vacuum (approximately)?",
+                answers: ["A: 299,792 km/s", "B: 199,792 km/s", "C: 399,792 km/s", "D: 249,792 km/s"],
+                correct: 0
+            },
+            {
+                question: "Which ancient wonder of the world is still standing today?",
+                answers: ["A: Hanging Gardens of Babylon", "B: Colossus of Rhodes", "C: Great Pyramid of Giza", "D: Lighthouse of Alexandria"],
+                correct: 2
+            },
+            {
+                question: "What is the rarest naturally occurring blood type?",
+                answers: ["A: AB negative", "B: B negative", "C: O negative", "D: A negative"],
+                correct: 0
+            },
+            {
+                question: "Who was the first person to successfully circumnavigate the globe?",
+                answers: ["A: Christopher Columbus", "B: Ferdinand Magellan", "C: Juan Sebastián Elcano", "D: Vasco da Gama"],
+                correct: 2
+            }
+        ];
+
+        const prizeValues = [
+            "£100", "£200", "£300", "£500", "£1,000",
+            "£2,000", "£4,000", "£8,000", "£16,000", "£32,000",
+            "£64,000", "£125,000", "£250,000", "£500,000", "£1,000,000"
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let lifelines = {
+            fiftyFifty: true,
+            askAudience: true
+        };
+
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            lifelines = {
+                fiftyFifty: true,
+                askAudience: true
+            };
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('fiftyFifty').disabled = false;
+            document.getElementById('askAudience').disabled = false;
+            updatePrizeLadder();
+            loadQuestion();
+        }
+
+        function updatePrizeLadder() {
+            const ladder = document.getElementById('prizeLadder');
+            ladder.innerHTML = '';
+            for (let i = prizeValues.length - 1; i >= 0; i--) {
+                const item = document.createElement('div');
+                item.className = 'prize-item';
+                if (i === currentQuestion) {
+                    item.classList.add('active');
+                } else if (i < currentQuestion) {
+                    item.classList.add('completed');
+                }
+                item.textContent = `${i + 1}. ${prizeValues[i]}`;
+                ladder.appendChild(item);
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            document.getElementById('question').textContent = q.question;
+            
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(index);
+                btn.dataset.index = index;
+                answersDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            const correctIndex = questions[currentQuestion].correct;
+            
+            if (selected === correctIndex) {
+                buttons[selected].classList.add('correct');
+                score++;
+                
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) {
+                        updatePrizeLadder();
+                        loadQuestion();
+                        buttons.forEach(btn => {
+                            btn.disabled = false;
+                            btn.classList.remove('correct');
+                        });
+                    } else {
+                        showResults(true);
+                    }
+                }, 1500);
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+                
+                setTimeout(() => {
+                    showResults(false);
+                }, 2000);
+            }
+        }
+
+        function useFiftyFifty() {
+            if (!lifelines.fiftyFifty) return;
+            
+            lifelines.fiftyFifty = false;
+            document.getElementById('fiftyFifty').disabled = true;
+            
+            const correctIndex = questions[currentQuestion].correct;
+            const buttons = document.querySelectorAll('.answer-btn');
+            const wrongIndices = [];
+            
+            buttons.forEach((btn, index) => {
+                if (index !== correctIndex) {
+                    wrongIndices.push(index);
+                }
+            });
+            
+            const toRemove = wrongIndices.sort(() => Math.random() - 0.5).slice(0, 2);
+            toRemove.forEach(index => {
+                buttons[index].style.visibility = 'hidden';
+            });
+        }
+
+        function askAudience() {
+            if (!lifelines.askAudience) return;
+            
+            lifelines.askAudience = false;
+            document.getElementById('askAudience').disabled = true;
+            
+            const correctIndex = questions[currentQuestion].correct;
+            const percentages = [0, 0, 0, 0];
+            
+            let correctPercentage = 40 + Math.floor(Math.random() * 40);
+            percentages[correctIndex] = correctPercentage;
+            
+            let remaining = 100 - correctPercentage;
+            for (let i = 0; i < 4; i++) {
+                if (i !== correctIndex) {
+                    if (remaining > 0) {
+                        const value = Math.floor(Math.random() * remaining);
+                        percentages[i] = value;
+                        remaining -= value;
+                    }
+                }
+            }
+            
+            percentages[percentages.findIndex(p => p === 0 && percentages.indexOf(p) !== correctIndex)] += remaining;
+            
+            alert(`Audience Results:\nA: ${percentages[0]}%\nB: ${percentages[1]}%\nC: ${percentages[2]}%\nD: ${percentages[3]}%`);
+        }
+
+        function showResults(completed) {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            const resultTitle = document.getElementById('resultTitle');
+            const finalScore = document.getElementById('finalScore');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (completed) {
+                resultTitle.textContent = "Congratulations!";
+                finalScore.textContent = prizeValues[score - 1];
+                resultMessage.textContent = "You're definitely smarter than the average person! You've won the jackpot!";
+            } else {
+                resultTitle.textContent = score === 0 ? "Game Over" : "Well Done!";
+                finalScore.textContent = score > 0 ? prizeValues[score - 1] : "£0";
+                
+                if (score >= 10) {
+                    resultMessage.textContent = "Excellent performance! You're clearly above average intelligence!";
+                } else if (score >= 5) {
+                    resultMessage.textContent = "Good effort! You're about average, maybe a bit smarter!";
+                } else {
+                    resultMessage.textContent = "Keep learning! Everyone starts somewhere.";
+                }
+            }
+        }
+
+        function restartGame() {
+            initGame();
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
