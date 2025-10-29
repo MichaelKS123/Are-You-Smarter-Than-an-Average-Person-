@@ -203,7 +203,21 @@ If you encounter any issues:
 Good luck reaching £1,000,000! Remember, you only need to be smarter than the *average* person... but these questions will truly test your knowledge!
 
 ---
+## 👤 Author
+
+**Michael Semera**
+- LinkedIn: [Michael Semera](https://www.linkedin.com/in/michael-semera-586737295/)
+- GitHub: [MichaelKS123](https://github.com/MichaelKS123)
+- Email: michaelsemera15@gmail.com
+
+## 📞 Contact & Support
+
+For questions, suggestions, or collaboration opportunities:
+- Open an issue on GitHub
+- Email: michaelsemera15@gmail.com
+- LinkedIn: [Michael Semera](https://www.linkedin.com/in/michael-semera-586737295/)
 
 **Version**: 1.0  
-**Last Updated**: October 2025  
+**Last Updated**: October 2023  
+
 **Compatible With**: All modern web browsers
